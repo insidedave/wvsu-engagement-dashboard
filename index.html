@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WVSU Strategic Engagement Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03); }
+        .nav-active { border-bottom: 2px solid #ca8a04; color: #ca8a04; font-weight: 600; }
+        /* Premium Matte Black Feel */
+        .premium-dark { background-color: #1a1a1a; color: #e5e5e5; }
+        .accent-gold { color: #ca8a04; }
+        .bg-accent-gold { background-color: #ca8a04; }
+    </style>
+    <!-- Chosen Palette: "Executive Matte" - Slate/Dark Grays (Premium/Matte feel) with Gold accents (WVSU Brand identity) on a clean, off-white background. -->
+    <!-- Application Structure Plan:
+        1. Dashboard Overview: High-level metrics (Campaign Progress) to ground the user in the client's reality.
+        2. The Pivot Strategy: Interactive comparison between the initial Enrollment pitch and the new Capital Campaign opportunity.
+        3. Deal Simulator: A functional tool to model the financial logic of the "Split Order" and "Truist Partnership", visualizing the value proposition.
+        4. Execution Roadmap: A phased breakdown of the Action Plan.
+        5. Asset Hub: Practical tools (Email generator) for immediate action.
+        This structure moves from Context -> Strategy -> Financials -> Execution.
+    -->
+    <!-- Visualization & Content Choices:
+        1. Campaign Gauge (Doughnut Chart): Visualizes the $23.8M/$25M progress. Goal: Inform/Context. Library: Chart.js.
+        2. Deal Cost Analysis (Bar Chart): Compares Standard vs. Bundled vs. Partner Subsidized pricing. Goal: Compare/Persuade. Library: Chart.js.
+        3. Logic Toggles: Interactive HTML/JS elements to switch context. Goal: Organize.
+        4. Copy-Paste Tool: Functional JS for the email draft. Goal: Action.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="h-8 w-8 bg-yellow-600 rounded flex items-center justify-center font-bold text-slate-900">W</div>
+                <h1 class="text-xl font-bold tracking-tight">WVSU <span class="text-yellow-500 font-light">Engagement Dashboard</span></h1>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm">
+                <button onclick="scrollToSection('overview')" class="hover:text-yellow-500 transition">Overview</button>
+                <button onclick="scrollToSection('strategy')" class="hover:text-yellow-500 transition">The Pivot</button>
+                <button onclick="scrollToSection('financials')" class="hover:text-yellow-500 transition">Deal Builder</button>
+                <button onclick="scrollToSection('roadmap')" class="hover:text-yellow-500 transition">Action Plan</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+
+        <!-- Intro Section -->
+        <div id="overview" class="mb-12">
+            <h2 class="text-3xl font-bold text-slate-800 mb-4">Executive Briefing</h2>
+            <p class="text-slate-600 max-w-4xl mb-8 leading-relaxed">
+                This dashboard synthesizes the outcome of the January 16, 2026 meeting with WVSU leadership. 
+                The primary objective has shifted from a broad Enrollment play to a targeted, high-value 
+                <strong>Capital Campaign</strong> solution. Use the tools below to visualize the deal structure and execute the closing strategy.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- KPI Card 1: Campaign Context -->
+                <div class="bg-white p-6 rounded-lg card-shadow border-l-4 border-yellow-500">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Client Context</h3>
+                    <div class="flex items-end justify-between">
+                        <div>
+                            <p class="text-3xl font-bold text-slate-800">$23.8M</p>
+                            <p class="text-sm text-slate-500">Raised of $25M Goal</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-semibold">95% Complete</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 chart-container h-32">
+                        <canvas id="campaignChart"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 text-center">"State of Tomorrow" Campaign</p>
+                </div>
+
+                <!-- KPI Card 2: The Opportunity -->
+                <div class="bg-white p-6 rounded-lg card-shadow border-l-4 border-slate-700">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Deal Potential</h3>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-3xl font-bold text-slate-800">1,000</p>
+                            <p class="text-sm text-slate-500">Target Units</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xl font-bold text-slate-800">~$18k</p>
+                            <p class="text-sm text-slate-500">Estimated Value</p>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Capital Campaign</span>
+                            <span class="font-semibold">500 units</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-slate-800 h-2 rounded-full" style="width: 50%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-600">Alumni Association</span>
+                            <span class="font-semibold">500 units</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full" style="width: 50%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Card 3: Key Driver -->
+                <div class="bg-slate-900 p-6 rounded-lg card-shadow text-white">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">The Winning Factor</h3>
+                    <div class="flex flex-col h-full justify-center items-center text-center pb-6">
+                        <div class="text-5xl mb-2">✨</div>
+                        <h4 class="text-xl font-bold text-yellow-500 mb-1">Matte Finish</h4>
+                        <p class="text-slate-400 text-sm">"Classy & Premium"</p>
+                        <p class="text-slate-500 text-xs mt-4">Client explicitly rejected glossy. Matte aligns with "President's Gift" status.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy Pivot Section -->
+        <div id="strategy" class="mb-12 scroll-mt-24">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">The Strategic Pivot</h2>
+                    <p class="text-slate-600 max-w-2xl mt-2">
+                        We entered with an enrollment volume play but discovered a higher-value, immediate need in Advancement. 
+                        Explore the comparison below to understand the shift in approach.
+                    </p>
+                </div>
+                <div class="mt-4 md:mt-0 bg-white rounded-lg p-1 border border-slate-200 inline-flex">
+                    <button id="btn-enrollment" onclick="toggleStrategy('enrollment')" class="px-4 py-2 text-sm font-medium rounded text-slate-600 hover:bg-slate-50 transition">The Hook (Enrollment)</button>
+                    <button id="btn-advancement" onclick="toggleStrategy('advancement')" class="px-4 py-2 text-sm font-medium rounded bg-slate-900 text-white shadow transition">The Real Deal (Advancement)</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow overflow-hidden min-h-[300px] flex flex-col md:flex-row">
+                <!-- Content Pane -->
+                <div id="strategy-content" class="p-8 md:w-2/3 transition-all duration-300">
+                    <!-- Dynamic Content Injected Here -->
+                </div>
+                <!-- Visual Pane -->
+                <div id="strategy-visual" class="bg-slate-100 md:w-1/3 p-8 flex items-center justify-center border-l border-slate-200">
+                    <!-- Dynamic Visual Injected Here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Deal Calculator Section -->
+        <div id="financials" class="mb-12 scroll-mt-24">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4">Deal Structure & Simulator</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl">
+                Model the "Split-Order Strategy" and the "Truist Partnership Offset." See how bundling orders and bringing in a sponsor changes the financial picture for the University.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Controls -->
+                <div class="bg-white p-6 rounded-lg card-shadow">
+                    <h3 class="text-lg font-bold text-slate-800 mb-6 border-b pb-2">Deal Configuration</h3>
+                    
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Total Unit Volume</label>
+                        <input type="range" id="unitRange" min="500" max="2000" step="100" value="1000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-yellow-600">
+                        <div class="flex justify-between text-xs text-slate-500 mt-2">
+                            <span>500</span>
+                            <span id="unitValueDisplay" class="font-bold text-slate-900 text-lg">1,000 Units</span>
+                            <span>2,000</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-slate-50 cursor-pointer transition" onclick="toggleCheckbox('splitOrder')">
+                            <div>
+                                <h4 class="font-bold text-slate-800">Activate "Split Order" Strategy</h4>
+                                <p class="text-xs text-slate-500">Combine Capital Campaign & Alumni orders to reach volume tiers.</p>
+                            </div>
+                            <div id="splitOrderBox" class="w-6 h-6 border-2 border-slate-300 rounded flex items-center justify-center bg-green-500 border-green-500 text-white">✓</div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 border rounded-lg hover:bg-slate-50 cursor-pointer transition" onclick="toggleCheckbox('partnerOffset')">
+                            <div>
+                                <h4 class="font-bold text-slate-800">Truist Partnership Offset</h4>
+                                <p class="text-xs text-slate-500">Sell rear-cloth "real estate" to Truist to subsidize 30% of cost.</p>
+                            </div>
+                            <div id="partnerOffsetBox" class="w-6 h-6 border-2 border-slate-300 rounded flex items-center justify-center bg-white"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-slate-600">Price Per Unit:</span>
+                            <span id="ppuDisplay" class="text-2xl font-bold text-slate-800">$18.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-600">Total Deal Value:</span>
+                            <span id="totalValueDisplay" class="text-xl font-bold text-yellow-600">$18,000</span>
+                        </div>
+                        <div id="clientSavings" class="mt-2 text-right text-sm text-green-600 font-medium hidden">
+                            Client Saves: $5,400 via Partner
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualizer -->
+                <div class="bg-white p-6 rounded-lg card-shadow">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Cost Distribution Analysis</h3>
+                    <div class="chart-container">
+                        <canvas id="financialChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-slate-400 mt-4">
+                        *Visualizes the portion of the bill paid by WVSU vs. Truist based on your selection.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Plan Section -->
+        <div id="roadmap" class="mb-12 scroll-mt-24">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6">Execution Roadmap</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Phase 1 -->
+                <div class="bg-white rounded-lg card-shadow overflow-hidden">
+                    <div class="bg-slate-800 p-4">
+                        <span class="text-xs font-bold text-yellow-500 uppercase">Immediate</span>
+                        <h3 class="text-white font-bold text-lg">Phase 1: The Design</h3>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-green-500 mr-2">✓</span>
+                                <span class="text-sm text-slate-600"><strong>Specify Matte Finish:</strong> Critical for "Premium" perception.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-slate-300 mr-2">○</span>
+                                <span class="text-sm text-slate-600"><strong>Mockup Interior Lid:</strong> "Thermometer" graphic @ 95% + President Cage's message.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-slate-300 mr-2">○</span>
+                                <span class="text-sm text-slate-600"><strong>Draft Proposal:</strong> Structure the 500/500 split for 1k pricing.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="bg-white rounded-lg card-shadow overflow-hidden">
+                    <div class="bg-slate-700 p-4">
+                        <span class="text-xs font-bold text-yellow-500 uppercase">Tactical</span>
+                        <h3 class="text-white font-bold text-lg">Phase 2: The Partner</h3>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-slate-300 mr-2">○</span>
+                                <span class="text-sm text-slate-600"><strong>The Truist Pitch:</strong> Include "Partnership Offset Option" in proposal.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-slate-300 mr-2">○</span>
+                                <span class="text-sm text-slate-600"><strong>Mockup Co-Brand:</strong> Rear-cloth "real estate" design with Truist logo.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-slate-300 mr-2">○</span>
+                                <span class="text-sm text-slate-600"><strong>Value Prop:</strong> Pitch as 30-50% savings for University.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="bg-white rounded-lg card-shadow overflow-hidden">
+                    <div class="bg-slate-600 p-4">
+                        <span class="text-xs font-bold text-yellow-500 uppercase">Long Game</span>
+                        <h3 class="text-white font-bold text-lg">Phase 3: Enrollment</h3>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-slate-300 mr-2">○</span>
+                                <span class="text-sm text-slate-600"><strong>Nurture Lead:</strong> Don't let Roy (VP Enrollment) deal die.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-slate-300 mr-2">○</span>
+                                <span class="text-sm text-slate-600"><strong>"Trojan Horse" Kit:</strong> Send separate Enrollment Kit for Trey to hand to Roy.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-slate-300 mr-2">○</span>
+                                <span class="text-sm text-slate-600"><strong>Win the Fridge:</strong> Reinforce Jan/Feb timing for Juniors.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Email Generator -->
+        <div class="bg-slate-900 rounded-xl p-8 card-shadow text-white">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Ready-to-Send Follow Up</h2>
+                    <p class="text-slate-400">Pre-formatted based on meeting outcomes.</p>
+                </div>
+                <button onclick="copyEmail()" class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded inline-flex items-center transition">
+                    <span id="copyIcon" class="mr-2">📋</span> <span id="copyText">Copy Email</span>
+                </button>
+            </div>
+            <div class="bg-slate-800 p-6 rounded-lg font-mono text-sm leading-relaxed border border-slate-700">
+                <p class="mb-4"><span class="text-slate-500">Subject:</span> WVSU "State of Tomorrow" Experience + Proposal</p>
+                <div id="emailBody">
+Hi Trey and Belinda,
+
+Great meeting with you both on Friday. It was inspiring to hear about the success of the "State of Tomorrow" campaign—closing in on that $25M goal is a massive achievement.
+
+Based on our conversation, I’ve refined the WVSU Geo Experience proposal (attached) to focus on the premium quality you need for your leadership donors, while keeping the budget efficient.
+
+The Strategy:
+
+1. The "Premium" Finish: As discussed, we are specifying the Matte Finish for the tins. You were right—it feels significantly more "classy" and aligned with a President’s gift.
+
+2. Custom Experience: I’ve mocked up the interior lid to feature the campaign "Thermometer" graphic and President Cage’s message. (See page 4 of the proposal).
+
+3. The "Split" Solution: To maximize your buying power, I’ve structured the quote for 1,000 units total, split evenly between the Capital Campaign and Alumni Association (500/500). This unlocks the volume pricing we discussed (~$18/unit).
+
+4. Partner Option: I’ve included the spec for the Truist Co-Brand on the back of the cloth. If you choose to go this route to offset costs, we can have that mockup ready in 24 hours.
+
+I’ll begin working on the physical prototype ("The X Box") for your internal presentations once we have the green light on the artwork.
+
+Let's capitalize on this momentum!
+
+Best,
+
+David
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-500 py-8 mt-12 text-center text-sm border-t border-slate-800">
+        <p>&copy; 2026 Strategic Development Dashboard | WVSU Deal Flow</p>
+    </footer>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            units: 1000,
+            splitOrder: true,
+            partnerOffset: false,
+            currentStrategy: 'advancement'
+        };
+
+        const data = {
+            enrollment: {
+                title: "The Enrollment Pitch (Initial Hook)",
+                content: `
+                    <h4 class="font-bold text-slate-800 mb-2">The Concept</h4>
+                    <p class="text-sm text-slate-600 mb-4">Send "GeoMagnets" to HS Juniors (Jan/Feb) to win the "Fridge War".</p>
+                    <h4 class="font-bold text-slate-800 mb-2">Current Status: <span class="text-red-500">Stalled / Long Term</span></h4>
+                    <p class="text-sm text-slate-600 mb-4">"Enrollment is tough; budgets are being scrubbed." Common App brings volume but low intent.</p>
+                    <h4 class="font-bold text-slate-800 mb-2">Key Decision Maker</h4>
+                    <p class="text-sm text-slate-600">Roy (VP Student Affairs).</p>
+                `,
+                icon: "🎓"
+            },
+            advancement: {
+                title: "The Capital Campaign (The Pivot)",
+                content: `
+                    <h4 class="font-bold text-slate-800 mb-2">The Opportunity</h4>
+                    <p class="text-sm text-slate-600 mb-4">"State of Tomorrow" Campaign ending. Need a "Leadership Gift" for major donors.</p>
+                    <h4 class="font-bold text-slate-800 mb-2">The Solution: <span class="text-green-600">The GeoBox</span></h4>
+                    <p class="text-sm text-slate-600 mb-4">Premium Matte Tin + GeoCloth + Message Card. Custom "Thermometer" graphic inside.</p>
+                    <h4 class="font-bold text-slate-800 mb-2">Why It Wins</h4>
+                    <p class="text-sm text-slate-600">Immediate need. Premium feel aligns with donor status. Partner (Truist) can subsidize.</p>
+                `,
+                icon: "🏛️"
+            }
+        };
+
+        // --- Chart Initialization ---
+        let financialChartInstance = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCampaignChart();
+            initFinancialChart();
+            renderStrategy();
+            updateFinancials();
+
+            // Input Listeners
+            document.getElementById('unitRange').addEventListener('input', (e) => {
+                state.units = parseInt(e.target.value);
+                document.getElementById('unitValueDisplay').innerText = state.units.toLocaleString() + " Units";
+                updateFinancials();
+            });
+        });
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- Campaign Gauge Chart ---
+        function initCampaignChart() {
+            const ctx = document.getElementById('campaignChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Raised', 'Remaining'],
+                    datasets: [{
+                        data: [23.8, 1.2],
+                        backgroundColor: ['#ca8a04', '#e2e8f0'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `$${context.raw} Million`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Strategy Logic ---
+        function toggleStrategy(type) {
+            state.currentStrategy = type;
+            renderStrategy();
+            
+            // Toggle Button Styles
+            const btnEnroll = document.getElementById('btn-enrollment');
+            const btnAdv = document.getElementById('btn-advancement');
+            
+            if(type === 'enrollment') {
+                btnEnroll.className = "px-4 py-2 text-sm font-medium rounded bg-slate-900 text-white shadow transition";
+                btnAdv.className = "px-4 py-2 text-sm font-medium rounded text-slate-600 hover:bg-slate-50 transition";
+            } else {
+                btnAdv.className = "px-4 py-2 text-sm font-medium rounded bg-slate-900 text-white shadow transition";
+                btnEnroll.className = "px-4 py-2 text-sm font-medium rounded text-slate-600 hover:bg-slate-50 transition";
+            }
+        }
+
+        function renderStrategy() {
+            const contentDiv = document.getElementById('strategy-content');
+            const visualDiv = document.getElementById('strategy-visual');
+            const currentData = data[state.currentStrategy];
+
+            contentDiv.innerHTML = `
+                <h3 class="text-xl font-bold text-slate-800 mb-4">${currentData.title}</h3>
+                <div class="space-y-4 border-t pt-4">
+                    ${currentData.content}
+                </div>
+            `;
+
+            visualDiv.innerHTML = `
+                <div class="text-center">
+                    <div class="text-6xl mb-4">${currentData.icon}</div>
+                    <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Focus Area</div>
+                </div>
+            `;
+        }
+
+        // --- Financial Logic ---
+        function toggleCheckbox(key) {
+            state[key] = !state[key];
+            const box = document.getElementById(key + 'Box');
+            if(state[key]) {
+                box.className = "w-6 h-6 border-2 border-slate-300 rounded flex items-center justify-center bg-green-500 border-green-500 text-white";
+                box.innerText = "✓";
+            } else {
+                box.className = "w-6 h-6 border-2 border-slate-300 rounded flex items-center justify-center bg-white";
+                box.innerText = "";
+            }
+            updateFinancials();
+        }
+
+        function updateFinancials() {
+            // Base logic simulation
+            let basePrice = 21.00; // Base for low volume
+            
+            // Volume Discount
+            if (state.units >= 1000) basePrice -= 2.00; 
+            else if (state.units >= 750) basePrice -= 1.00;
+
+            // Split Order Discount Logic (Simulated "bundle" effect)
+            if (state.splitOrder) basePrice -= 1.00;
+
+            let finalPrice = basePrice;
+            let totalCost = finalPrice * state.units;
+            
+            // Partner Offset Logic
+            let partnerShare = 0;
+            let clientShare = totalCost;
+            
+            if (state.partnerOffset) {
+                partnerShare = totalCost * 0.30; // 30% subsidy
+                clientShare = totalCost - partnerShare;
+            }
+
+            // Update DOM
+            document.getElementById('ppuDisplay').innerText = `$${finalPrice.toFixed(2)}`;
+            document.getElementById('totalValueDisplay').innerText = `$${totalCost.toLocaleString()}`;
+            
+            const savingsEl = document.getElementById('clientSavings');
+            if(state.partnerOffset) {
+                savingsEl.innerText = `University Saves: $${partnerShare.toLocaleString()} via Partner`;
+                savingsEl.classList.remove('hidden');
+            } else {
+                savingsEl.classList.add('hidden');
+            }
+
+            updateChart(clientShare, partnerShare);
+        }
+
+        function initFinancialChart() {
+            const ctx = document.getElementById('financialChart').getContext('2d');
+            financialChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Cost Breakdown'],
+                    datasets: [
+                        {
+                            label: 'University Cost',
+                            data: [0],
+                            backgroundColor: '#1e293b',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Partner (Truist) Share',
+                            data: [0],
+                            backgroundColor: '#ca8a04',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: { stacked: true, beginAtZero: true }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': $' + context.raw.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart(clientShare, partnerShare) {
+            if(financialChartInstance) {
+                financialChartInstance.data.datasets[0].data = [clientShare];
+                financialChartInstance.data.datasets[1].data = [partnerShare];
+                financialChartInstance.update();
+            }
+        }
+
+        // --- Utilities ---
+        function copyEmail() {
+            const emailText = document.getElementById('emailBody').innerText;
+            const fullEmail = `Subject: WVSU "State of Tomorrow" Experience + Proposal\n\n${emailText}`;
+            
+            navigator.clipboard.writeText(fullEmail).then(() => {
+                const btn = document.getElementById('copyText');
+                const originalText = btn.innerText;
+                const icon = document.getElementById('copyIcon');
+                
+                btn.innerText = "Copied!";
+                icon.innerText = "✅";
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    icon.innerText = "📋";
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
